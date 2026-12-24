@@ -28,7 +28,6 @@ def compress_images(body):
     rs = os.path.join(TMP, "rs")
     shutil.rmtree(rs, ignore_errors=True)
     os.makedirs(os.path.join(rs, "images"))
-    os.makedirs(os.path.join(rs, "_ref/v3.4-media/media"))
 
     def conv(src, dst):
         im = Image.open(src)
@@ -40,8 +39,7 @@ def compress_images(body):
 
     for f in glob.glob(os.path.join(WIKI, "images", "*.png")):
         conv(f, os.path.join(rs, "images", os.path.basename(f)[:-4] + ".jpg"))
-    conv(os.path.join(WIKI, "_ref/v3.4-media/media/image1.png"), os.path.join(rs, "_ref/v3.4-media/media/image1.jpg"))
-    body = re.sub(r"(images/[^)\s\"]+|_ref/v3\.4-media/media/image1)\.png", r"\1.jpg", body)
+    body = re.sub(r"(images/[^)\s\"]+)\.png", r"\1.jpg", body)
     open(os.path.join(rs, "manual.md"), "w", encoding="utf-8").write(body)
     return rs
 
