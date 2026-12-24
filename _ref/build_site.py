@@ -69,8 +69,8 @@ def main():
         )
         toc, content = convert(md)
         page = (
-            f'<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>{html.escape(title)} - 产品使用手册 v4.0</title>'
-            f"<style>{CSS}</style></head><body><nav><h1>赛豆产品使用手册 v4.0</h1>{nav}</nav>"
+            f'<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>{html.escape(title)} - 产品使用手册</title>'
+            f"<style>{CSS}</style></head><body><nav><h1>赛豆产品使用手册</h1>{nav}</nav>"
             f"<main><article>{content}</article><aside>{toc}</aside></main>"
             f'<div id="zoom"><img alt=""></div><script>{JS}</script></body></html>'
         )

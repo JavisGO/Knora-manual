@@ -6,31 +6,11 @@ WIKI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANUAL_DIR = os.path.dirname(WIKI)
 TMP = "/tmp/wordbuild2"
 TEMPLATE = os.path.join(MANUAL_DIR, "赛豆企业知识平台产品使用手册（v3.4）.docx")
-OUT = os.path.join(MANUAL_DIR, "赛豆企业知识平台产品使用手册（v4.0）.docx")
+OUT = os.path.join(MANUAL_DIR, "赛豆企业知识平台产品使用手册.docx")
 
 
 def read(p):
     return open(p, encoding="utf-8").read()
-
-
-def regen_summaries():
-    files = sorted(glob.glob(os.path.join(WIKI, "[0-9][0-9]-*.md")))
-    demote = lambda s: re.sub(r"^(#{2,4}) ", lambda x: "#" * (len(x.group(1)) + 1) + " ", s.strip(), flags=re.M)
-    tbc = ["# 待确认事项汇总\n", "> 由各章末尾「待确认」汇总，供产品/研发/用户逐条确认；确认后回到对应章节修改正文并删除该条。\n"]
-    total = 0
-    for f in files:
-        t = read(f)
-        name = os.path.basename(f)
-        title = t.split("\n", 1)[0].lstrip("# ").strip()
-        m2 = re.search(r"^## 待确认.*?\n(.*)$", t, re.S | re.M)
-        if m2:
-            body = m2.group(1).strip()
-            n = len(re.findall(r"^\s*\d+\.\s", body, re.M))
-            total += n
-            tbc.append(f"\n## {title}（[{name}]({name})，{n} 条）\n\n" + demote(body) + "\n")
-    tbc.insert(2, f"\n共约 {total} 条。\n")
-    open(os.path.join(WIKI, "待确认汇总.md"), "w", encoding="utf-8").write("\n".join(tbc))
-    return total
 
 
 def merge_body():
@@ -130,15 +110,14 @@ def post_process(src, dst):
 
 def main():
     os.makedirs(TMP, exist_ok=True)
-    total = regen_summaries()
     rs = compress_images(merge_body())
     ref = light_reference()
     raw = os.path.join(TMP, "raw.docx")
     subprocess.run(["pandoc", "manual.md", "-f", "gfm+pipe_tables", "-t", "docx", "--resource-path=.", "--toc", "--toc-depth=3",
-                    "-M", "toc-title=目录", "-M", "title=赛豆企业知识平台产品使用手册（v4.0）",
-                    "-M", "subtitle=依据测试环境编写", f"--reference-doc={ref}", "-o", raw], cwd=rs, check=True)
+                    "-M", "toc-title=目录", "-M", "title=赛豆企业知识平台产品使用手册",
+                    f"--reference-doc={ref}", "-o", raw], cwd=rs, check=True)
     post_process(raw, OUT)
-    print("待确认", total, "条;", OUT, round(os.path.getsize(OUT) / 1e6, 1), "MB")
+    print(OUT, round(os.path.getsize(OUT) / 1e6, 1), "MB")
 
 
 if __name__ == "__main__":
